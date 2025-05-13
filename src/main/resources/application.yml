@@ -66,5 +66,3 @@ management:
       probes:
         enabled: true
 
-server:
-  port: 8082
