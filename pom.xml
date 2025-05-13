@@ -13,11 +13,48 @@
     <version>0.0.1-SNAPSHOT</version>
     <name>Mailing</name>
     <description>Mailing</description>
+    <profiles>
+        <profile>
+            <id>dev</id>
+            <activation>
+                <activeByDefault>true</activeByDefault>
+            </activation>
+            <properties>
+                <spring.profiles.active>dev</spring.profiles.active>
+            </properties>
+        </profile>
+
+        <profile>
+            <id>qa</id>
+            <properties>
+                <spring.profiles.active>qa</spring.profiles.active>
+            </properties>
+        </profile>
+        <profile>
+            <id>stage</id>
+            <properties>
+                <spring.profiles.active>stage</spring.profiles.active>
+            </properties>
+        </profile>
+        <profile>
+            <id>prod</id>
+            <properties>
+                <spring.profiles.active>prod</spring.profiles.active>
+            </properties>
+        </profile>
+        <profile>
+            <id>test</id>
+            <properties>
+                <activatedProfile>test</activatedProfile>
+            </properties>
+        </profile>
+    </profiles>
     <properties>
         <java.version>21</java.version>
         <spring-cloud.version>2024.0.1</spring-cloud.version>
         <netty-resolver.version>4.1.115.Final</netty-resolver.version>
         <mailjet.version>5.2.5</mailjet.version>
+        <jib-plugin.version>3.4.4</jib-plugin.version>
     </properties>
     <dependencies>
         <!--Config-->
@@ -161,6 +198,48 @@
                             <artifactId>lombok</artifactId>
                         </exclude>
                     </excludes>
+                </configuration>
+            </plugin>
+            <!--Jib plugin for docker image-->
+            <plugin>
+                <groupId>com.google.cloud.tools</groupId>
+                <artifactId>jib-maven-plugin</artifactId>
+                <version>${jib-plugin.version}</version>
+                <configuration>
+                    <from>
+                        <image>amazoncorretto:21-alpine-jdk</image> <!-- will use JDK 21 -->
+                        <platforms>
+                            <platform>
+                                <architecture>amd64</architecture> <!-- architecture OS -->
+                                <os>linux</os> <!-- linux OS -->
+                            </platform>
+                            <platform>
+                                <architecture>arm64</architecture> <!-- architecture OS -->
+                                <os>linux</os> <!-- linux OS -->
+                            </platform>
+                        </platforms>
+                    </from>
+                    <to>
+                        <image>registry.gitlab.com/xstay1/${project.artifactId}</image>
+                        <tags>
+                            <tag>${project.version}</tag> <!-- The image version can be a property value set when running the Maven -->
+                            <tag>latest</tag> <!-- latest tag -->
+                        </tags>
+                        <auth>
+                            <username>hamzahabchi.pro@gmail.com</username>
+                            <password>theWitcher2015*</password>
+                        </auth>
+                    </to>
+                    <container>
+                        <jvmFlags>
+                            <jvmFlag>-Xms512m</jvmFlag>
+                            <jvmFlag>-Xdebug</jvmFlag>
+                        </jvmFlags>
+                        <ports>
+                            <port>9999</port>
+                        </ports>
+                        <format>Docker</format>
+                    </container>
                 </configuration>
             </plugin>
         </plugins>
